@@ -77,14 +77,13 @@ describe('Marcos Lanches - Sistema de Comandas', () => {
       .should('be.visible')
       .click()
 
-    // 3. Clicar no botão "+" do "Suco de Graviola"
+    // 3. Clicar no botão "+" do "Suco de Graviola".
     cy.xpath('//*[contains(normalize-space(.), "Suco de Graviola")]/following::button[contains(normalize-space(.), "+")]')
       .filter(':visible')
       .first()
       .should('be.visible')
       .click({ force: true })
 
-    // 4. Reduz pageLoadTimeout para 1.5s para não esperar 60s pelo protocolo da impressora térmica
     Cypress.config('pageLoadTimeout', 1500)
     cy.on('fail', (err) => {
       if (err.message.includes('remote page to load')) {
@@ -97,12 +96,11 @@ describe('Marcos Lanches - Sistema de Comandas', () => {
       .should('be.visible')
       .click()
 
-    // Restaura o timeout normal (60s) para os passos seguintes
     cy.then(() => {
       Cypress.config('pageLoadTimeout', 60000)
     })
 
-    // 5. Aguarda retorno para #mesas e abre a mesa ocupada (vai direto para a comanda #c-...)
+    // 5. Aguarda retorno para #mesas e abre a mesa ocupada.
     cy.url({ timeout: 15000 }).should('include', '#mesas')
     cy.xpath('(//*[contains(@class, "tcard") and not(contains(@class, "is-free"))])[1]', { timeout: 10000 })
       .should('be.visible')
@@ -110,7 +108,7 @@ describe('Marcos Lanches - Sistema de Comandas', () => {
 
     cy.url({ timeout: 15000 }).should('include', '#c-')
 
-    // 6. Clicar em Fechar / Pagar / Receber conta
+    // 6. Clicar em Fechar comanda.
     const fecharContaExpr =
       'contains(translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZÁÉÍÓÚÃÕÇ", "abcdefghijklmnopqrstuvwxyzáéíóúãõç"), "fechar") or ' +
       'contains(translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZÁÉÍÓÚÃÕÇ", "abcdefghijklmnopqrstuvwxyzáéíóúãõç"), "pagar") or ' +
@@ -121,7 +119,7 @@ describe('Marcos Lanches - Sistema de Comandas', () => {
       .first()
       .click()
 
-    // 7. Selecionar forma de pagamento "Pix"
+    // 7. Selecionar forma de pagamento "Pix".
     const pixExpr =
       'contains(translate(normalize-space(.), "ABCDEFGHIJKLMNOPQRSTUVWXYZÁÉÍÓÚÃÕÇ", "abcdefghijklmnopqrstuvwxyzáéíóúãõç"), "pix")'
 
@@ -143,7 +141,7 @@ describe('Marcos Lanches - Sistema de Comandas', () => {
       .first()
       .click()
 
-    // 9. Validar retorno às mesas
+    // 9. Validar retorno às mesas.
     cy.url({ timeout: 20000 }).should('include', '#mesas')
   })
 
@@ -161,29 +159,28 @@ describe('Marcos Lanches - Sistema de Comandas', () => {
       .should('be.enabled')
       .click()
 
-    // Garante que entrou na tela de mesas e aguarda o carregamento inicial estabilizar
+    // Garante que entrou na tela de mesas.
     cy.url().should('include', '#mesas')
     cy.xpath('(//*[contains(@class, "tcard")])[1]', { timeout: 10000 }).should('be.visible')
 
-        // 2. Clicar no botão do operador no topo pelo atributo fixo data-action="switch-operator"
-    // (Funciona independentemente do nome exibido no botão, como "Gerente" ou "GLEYCIANE")
+        // 2. Clicar no botão "GLEYCIANE"
     cy.xpath('//button[@data-action="switch-operator"]')
       .should('be.visible')
       .click()
 
-    // 3. Clicar no botão vermelho "Sair" no modal de confirmação
+    // 3. Clicar no botão "Sair".
     cy.xpath('//button[@data-sheet="ok" and normalize-space(text())="Sair"]', { timeout: 8000 })
       .should('be.visible')
       .click()
 
 
-    // 4. Validar que voltou para a página de login
+    // 4. Validar que voltou para a página de login.
     cy.url().should('include', '#login')
     cy.xpath('//input[@type="password"]').should('be.visible')
   })
 
   it('TC05: Adicionar um novo empregado de mesa (garçom) com sucesso', () => {
-    // 1. Fazer Login no sistema
+    // 1. Fazer Login com sucesso.
     cy.xpath('(//input[not(@type="hidden") and not(@type="checkbox") and not(@type="radio")])[1]')
       .should('be.visible')
       .type('Marcoslanchess20@control')
@@ -196,15 +193,15 @@ describe('Marcos Lanches - Sistema de Comandas', () => {
       .should('be.enabled')
       .click()
 
-    // Garante que entrou na tela de mesas
+    // Garante que entrou na tela de mesas.
     cy.url().should('include', '#mesas')
 
-    // 2. Muda a rota da página atual diretamente para "#gerente"
+    // 2. Muda a rota da página atual diretamente para "#gerente".
     cy.window().then((win) => {
       win.location.hash = '#gerente'
     })
 
-    // 3. Clicar no separador "Equipe"
+    // 3. Clicar no botão "Equipe".
     cy.xpath('//button[@data-g="tab" and @data-v="equipe"]', { timeout: 10000 })
       .should('be.visible')
       .click()
@@ -214,24 +211,24 @@ describe('Marcos Lanches - Sistema de Comandas', () => {
       .should('be.visible')
       .type('jucerly oliveira dos santos')
 
-    // 5. Gera um usuário único em cada teste para não dar erro 400
+    // 5. Gerar usuário únicopara entar na aplicação.
     const usuarioUnico = `j.santos${Date.now().toString().slice(-4)}`
 
     cy.xpath('//input[@id="g-user"]')
       .should('be.visible')
       .type(usuarioUnico)
 
-    // 6. Preencher o campo "Senha (mínimo 6)" com "123456"
+    // 6. Preencher o campo "Senha".
     cy.xpath('//input[@id="g-pass"]')
       .should('be.visible')
       .type('123456')
 
-    // 7. Clicar no botão "Criar conta"
+    // 7. Clicar no botão "Criar conta".
     cy.xpath('//button[@id="g-btn"]')
       .should('be.enabled')
       .click()
 
-    // 8. Validação: Verifica a mensagem "Conta criada" no toast ou na tela
+    // 8. Validação: Verificar a mensagem "Conta criada".
     cy.xpath('//*[@id="toast-root"]//*[contains(translate(., "CONTA CRIADA", "conta criada"), "conta criada")] | //*[contains(translate(., "CONTA CRIADA", "conta criada"), "conta criada")]', { timeout: 10000 })
       .should('be.visible')
   })
