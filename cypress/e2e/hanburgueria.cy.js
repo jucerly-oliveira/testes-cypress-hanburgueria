@@ -207,9 +207,9 @@ describe('Marcos Lanches - Sistema de Comandas', () => {
       .click()
 
     // 4. Preencher o campo "Nome"
-    cy.xpath('//input[@id="g-nome"]')
-      .should('be.visible')
-      .type('jucerly oliveira dos santos')
+    cy.get('#g-nome').should('be.visible')
+    cy.get('#g-nome').clear().type('jucerly oliveira dos santos')
+
 
     // 5. Gerar usuário únicopara entar na aplicação.
     const usuarioUnico = `j.santos${Date.now().toString().slice(-4)}`
